@@ -1,8 +1,8 @@
 # Space Water — Remotion Short
 
-A vertical, approximately 80-second sci-fi short built in Remotion around the supplied ElevenLabs voice-over. The visuals are original animated vector artwork; the astronaut drowning sequence is explicitly fictional.
+A vertical, 60-second sci-fi short built in Remotion around the supplied ElevenLabs voice-over. The visuals are original animated vector artwork; the astronaut drowning sequence is explicitly fictional.
 
-The on-screen text is story-led captioning based on the project brief, not a verbatim transcript of the audio.
+The opening 60 seconds of the voice-over are used. On-screen text is story-led captioning based on the project brief, not a verbatim transcript of the audio.
 
 ## Render
 
@@ -11,6 +11,6 @@ npm install
 npm run render
 ```
 
-The MP4 is written to `dist/space-water-short.mp4` at 1080 × 1920, 30 fps, with the full voice-over.
+The MP4 is written to `dist/space-water-short.mp4` at 1080 × 1920, 30 fps, with the voice-over trimmed to 60 seconds.
 
 Run `npm run studio` to preview the composition or `npm run typecheck` to check the TypeScript.
