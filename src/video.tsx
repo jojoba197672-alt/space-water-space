@@ -61,7 +61,7 @@ const CaptionCard: React.FC<{caption: Caption; frame: number}> = ({caption, fram
   caption.title.split(' ').forEach((word) => {
     const lastLine = titleLines.length - 1;
     const nextLine = lastLine >= 0 ? `${titleLines[lastLine]} ${word}` : word;
-    if (lastLine < 0 || nextLine.length > 35) {
+    if (lastLine < 0 || nextLine.length > 38) {
       titleLines.push(word);
     } else {
       titleLines[lastLine] = nextLine;
@@ -71,13 +71,10 @@ const CaptionCard: React.FC<{caption: Caption; frame: number}> = ({caption, fram
 
   return (
     <g opacity={opacity} transform={`translate(0 ${rise})`}>
-      <rect x="62" y="1450" width="956" height="320" rx="24" fill="#06111e" fillOpacity="0.88" stroke="#a4e6f3" strokeOpacity="0.23" />
-      <rect x="62" y="1450" width="8" height="320" rx="4" fill="#69d9ee" />
-      <text x="102" y="1515" fill="#7ce5f3" fontSize="27" fontFamily="Arial, sans-serif" fontWeight="700" letterSpacing="5">{caption.label}</text>
-      <text x="102" y={multiline ? 1582 : 1600} fill="#f4fbff" fontSize={multiline ? 39 : caption.title.length > 36 ? 42 : 48} fontFamily="Arial, sans-serif" fontWeight="700">
-        {titleLines.map((line, index) => <tspan key={index} x="102" dy={index === 0 ? 0 : 48}>{line}</tspan>)}
+      <text x="540" y={multiline ? 1240 : 1280} textAnchor="middle" fill="#f4fbff" fontSize={multiline ? 38 : caption.title.length > 36 ? 42 : 48} fontFamily="Arial, sans-serif" fontWeight="700" stroke="#030812" strokeWidth="8" strokeLinejoin="round" paintOrder="stroke">
+        {titleLines.map((line, index) => <tspan key={index} x="540" dy={index === 0 ? 0 : 46}>{line}</tspan>)}
       </text>
-      <text x="102" y={multiline ? 1700 : 1670} fill="#b9cbd8" fontSize="32" fontFamily="Arial, sans-serif">{caption.detail}</text>
+      <text x="540" y={multiline ? 1370 : 1360} textAnchor="middle" fill="#d2e2eb" fontSize="30" fontFamily="Arial, sans-serif" stroke="#030812" strokeWidth="7" strokeLinejoin="round" paintOrder="stroke">{caption.detail}</text>
     </g>
   );
 };
@@ -126,19 +123,19 @@ const Astronaut: React.FC<{x: number; y: number; scale: number; accent: string; 
 const SceneArt: React.FC<{beat: number; frame: number}> = ({beat, frame}) => {
   const danger = beat >= 4 && beat <= 9;
   const bubbleX = interpolate(frame, [490, 820, 1150, 1430], [1000, 735, 630, 780], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
-  const bubbleY = interpolate(frame, [490, 820, 1150, 1430], [910, 820, 850, 1060], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
-  const bubbleScale = interpolate(frame, [490, 820, 1150, 1430], [0.42, 0.8, 1.12, 1.3], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const bubbleY = interpolate(frame, [490, 820, 1150, 1430], [910, 820, 850, 990], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const bubbleScale = interpolate(frame, [490, 820, 1150, 1430], [0.42, 0.8, 1.08, 1.08], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   const pulse = 0.65 + Math.sin(frame / 8) * 0.15;
 
   return (
     <g>
-      <circle cx="795" cy="405" r="232" fill="url(#planet)" opacity="0.84" />
+      <circle cx="795" cy="405" r="232" fill="url(#planet)" opacity="0.34" />
       <path d="M594 403 Q690 333 810 373 T1002 366 M611 458 Q755 414 943 469 M666 293 Q790 351 975 306" fill="none" stroke="#8ac8df" strokeOpacity="0.22" strokeWidth="16" />
-      <path d="M-180 640 Q540 520 1260 645 L1260 1260 Q540 1112 -180 1260Z" fill="#091621" stroke="#385265" strokeWidth="17" />
-      <path d="M-150 678 Q540 573 1230 680 M-150 1215 Q540 1088 1230 1215" fill="none" stroke="#7892a2" strokeOpacity="0.35" strokeWidth="8" />
-      <path d="M132 660 L132 1207 M946 632 L946 1207" stroke="#355164" strokeWidth="22" />
-      <Astronaut x={360} y={786} scale={0.75} accent="#4eb7d1" name="MARA" frame={frame} />
-      <Astronaut x={736} y={818} scale={0.79} accent={danger ? '#fa5363' : '#e2a84f'} name="ELI" frame={frame + 40} distressed={beat >= 7} />
+      <path d="M-180 640 Q540 520 1260 645 L1260 1260 Q540 1112 -180 1260Z" fill="#091621" fillOpacity="0.58" stroke="#385265" strokeOpacity="0.55" strokeWidth="17" />
+      <path d="M-150 678 Q540 573 1230 680 M-150 1215 Q540 1088 1230 1215" fill="none" stroke="#7892a2" strokeOpacity="0.2" strokeWidth="8" />
+      <path d="M132 660 L132 1207 M946 632 L946 1207" stroke="#355164" strokeOpacity="0.42" strokeWidth="22" />
+      <Astronaut x={315} y={660} scale={0.9} accent="#4eb7d1" name="MARA" frame={frame} />
+      <Astronaut x={765} y={660} scale={0.9} accent={danger ? '#fa5363' : '#e2a84f'} name="ELI" frame={frame + 40} distressed={beat >= 7} />
       <g opacity={beat >= 3 ? 1 : 0.25} transform={`translate(${bubbleX} ${bubbleY}) scale(${bubbleScale})`}>
         <circle r="126" fill="url(#water)" fillOpacity={pulse} stroke="#d6fbff" strokeOpacity="0.9" strokeWidth="5" />
         <ellipse cx="-43" cy="-52" rx="25" ry="52" transform="rotate(35 -43 -52)" fill="#fff" fillOpacity="0.62" />
