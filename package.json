@@ -4,14 +4,17 @@
   "private": true,
   "scripts": {
     "studio": "remotion studio src/index.tsx",
-    "render": "remotion render src/index.tsx SpaceWater dist/space-water-short.mp4",
+    "render": "remotion render src/index.tsx SpaceWater dist/space-water-short.mp4 --gl=angle",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@react-three/fiber": "9.8.2",
     "@remotion/cli": "4.0.551",
+    "@remotion/three": "4.0.551",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "remotion": "4.0.551"
+    "remotion": "4.0.551",
+    "three": "0.188.0"
   },
   "devDependencies": {
     "@types/react": "19.2.14",
