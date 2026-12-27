@@ -3,6 +3,7 @@ import {
   AbsoluteFill,
   Audio,
   Composition,
+  Easing,
   interpolate,
   staticFile,
   useCurrentFrame,
@@ -12,30 +13,6 @@ import {AstronautScene3D} from './astronauts-3d';
 
 const FPS = 30;
 const DURATION = 1800;
-
-type Caption = {
-  from: number;
-  to: number;
-  label: string;
-  title: string;
-  detail: string;
-  beat: number;
-};
-
-const captions: Caption[] = [
-  {from: 0, to: 124, label: 'ORBITAL HAZARD', title: "WATER DOESN'T FALL IN SPACE.", detail: 'It drifts. It clings. It can trap you.', beat: 0},
-  {from: 124, to: 260, label: 'MISSION LOG 07', title: 'TWO ASTRONAUTS. ONE LEAK.', detail: 'Mara spots the floating drop first.', beat: 1},
-  {from: 260, to: 403, label: 'ZERO GRAVITY', title: 'Water pulls into floating spheres.', detail: 'Surface tension holds each bead together.', beat: 2},
-  {from: 403, to: 538, label: 'CABIN PRESSURE: FALLING', title: 'One bead drifts toward Eli.', detail: 'No floor. No direction. No warning.', beat: 3},
-  {from: 538, to: 685, label: 'VISUAL WARNING', title: 'It spreads across his visor.', detail: 'A shimmering film covers his eyes.', beat: 4},
-  {from: 685, to: 828, label: 'COMMUNICATION LOST', title: "He can't see the seal.", detail: 'The water blurs the controls and the cabin.', beat: 5},
-  {from: 828, to: 976, label: 'SUIT BREACH', title: 'A second drop slips inside.', detail: 'Now it is in his helmet with him.', beat: 6},
-  {from: 976, to: 1122, label: 'OXYGEN: CRITICAL', title: 'His next breath catches.', detail: 'Panic rises in the sealed helmet.', beat: 7},
-  {from: 1122, to: 1280, label: 'MARA // EMERGENCY RESPONSE', title: 'Mara reaches through the cabin.', detail: 'Every movement sends the water drifting.', beat: 8},
-  {from: 1280, to: 1464, label: 'FICTIONAL SCENARIO', title: 'Eli drowns inside his helmet.', detail: 'A silent, fictional mission. A preventable danger.', beat: 9},
-  {from: 1464, to: 1642, label: 'THE REAL RISK', title: 'In microgravity, water can obstruct vision and breathing.', detail: 'A small leak can become a life-threatening emergency.', beat: 10},
-  {from: 1642, to: DURATION, label: 'SPACE WATER // FICTIONAL DRAMATIZATION', title: 'In space, seconds matter.', detail: 'Know the hazard before the alarm.', beat: 11},
-];
 
 const stars = Array.from({length: 95}, (_, i) => ({
   x: (i * 193 + 29) % 1080,
@@ -50,35 +27,6 @@ const waterDrops = Array.from({length: 13}, (_, i) => ({
   r: 5 + ((i * 11) % 18),
   phase: i * 0.73,
 }));
-
-const CaptionCard: React.FC<{caption: Caption; frame: number}> = ({caption, frame}) => {
-  const local = frame - caption.from;
-  const opacity = interpolate(local, [0, 16, caption.to - caption.from - 16, caption.to - caption.from], [0, 1, 1, 0], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  });
-  const rise = interpolate(local, [0, 18], [28, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
-  const titleLines: string[] = [];
-  caption.title.split(' ').forEach((word) => {
-    const lastLine = titleLines.length - 1;
-    const nextLine = lastLine >= 0 ? `${titleLines[lastLine]} ${word}` : word;
-    if (lastLine < 0 || nextLine.length > 38) {
-      titleLines.push(word);
-    } else {
-      titleLines[lastLine] = nextLine;
-    }
-  });
-  const multiline = titleLines.length > 1;
-
-  return (
-    <g opacity={opacity} transform={`translate(0 ${rise})`}>
-      <text x="540" y={multiline ? 1240 : 1280} textAnchor="middle" fill="#f4fbff" fontSize={multiline ? 38 : caption.title.length > 36 ? 42 : 48} fontFamily="Arial, sans-serif" fontWeight="700" stroke="#030812" strokeWidth="8" strokeLinejoin="round" paintOrder="stroke">
-        {titleLines.map((line, index) => <tspan key={index} x="540" dy={index === 0 ? 0 : 46}>{line}</tspan>)}
-      </text>
-      <text x="540" y={multiline ? 1370 : 1360} textAnchor="middle" fill="#d2e2eb" fontSize="30" fontFamily="Arial, sans-serif" stroke="#030812" strokeWidth="7" strokeLinejoin="round" paintOrder="stroke">{caption.detail}</text>
-    </g>
-  );
-};
 
 const SceneArt: React.FC<{frame: number}> = ({frame}) => {
   return (
@@ -100,9 +48,10 @@ const SceneArt: React.FC<{frame: number}> = ({frame}) => {
 const SpaceWater: React.FC = () => {
   const frame = useCurrentFrame();
   const {durationInFrames} = useVideoConfig();
-  const activeCaption = captions.find((caption) => frame >= caption.from && frame < caption.to) ?? captions[captions.length - 1];
   const progress = frame / durationInFrames;
-  const cameraZoom = interpolate(frame, [0, durationInFrames], [1, 1.04]);
+  const cameraZoom = interpolate(frame, [0, durationInFrames], [1, 1.04], {
+    easing: Easing.inOut(Easing.sin),
+  });
 
   return (
     <AbsoluteFill style={{backgroundColor: '#030812', overflow: 'hidden'}}>
@@ -118,7 +67,7 @@ const SpaceWater: React.FC = () => {
           <SceneArt frame={frame} />
         </g>
       </svg>
-      <AstronautScene3D beat={activeCaption.beat} />
+      <AstronautScene3D />
       <svg style={{position: 'absolute', inset: 0}} width="100%" height="100%" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice">
         <defs>
           <linearGradient id="vignette" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#02050d" stopOpacity="0.8" /><stop offset="28%" stopColor="#02050d" stopOpacity="0" /><stop offset="69%" stopColor="#02050d" stopOpacity="0.06" /><stop offset="100%" stopColor="#02050d" stopOpacity="0.94" /></linearGradient>
@@ -130,8 +79,7 @@ const SpaceWater: React.FC = () => {
         <rect x="68" y="125" width={944 * progress} height="3" fill="#72d8ee" />
         <text x="327" y="1145" textAnchor="middle" fill="#eff8ff" fontSize="27" fontFamily="Arial, sans-serif" fontWeight="700" letterSpacing="5" stroke="#030812" strokeWidth="6" paintOrder="stroke">MARA</text>
         <text x="753" y="1145" textAnchor="middle" fill="#eff8ff" fontSize="27" fontFamily="Arial, sans-serif" fontWeight="700" letterSpacing="5" stroke="#030812" strokeWidth="6" paintOrder="stroke">ELI</text>
-        <CaptionCard caption={activeCaption} frame={frame} />
-        <text x="68" y="1840" fill="#7997aa" fontSize="20" fontFamily="Arial, sans-serif" letterSpacing="4">STORY CAPTIONS // FICTIONAL DRAMATIZATION</text>
+        <text x="68" y="1840" fill="#7997aa" fontSize="20" fontFamily="Arial, sans-serif" letterSpacing="4">FICTIONAL VISUALIZATION</text>
         <text x="1012" y="1840" textAnchor="end" fill="#7997aa" fontSize="20" fontFamily="Arial, sans-serif" letterSpacing="4">MISSION 07</text>
       </svg>
     </AbsoluteFill>

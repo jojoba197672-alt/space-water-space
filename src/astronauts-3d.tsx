@@ -1,12 +1,10 @@
 import React from 'react';
-import {interpolate, useCurrentFrame} from 'remotion';
+import {Easing, interpolate, useCurrentFrame} from 'remotion';
 import {ThreeCanvas} from '@remotion/three';
 
 type CrewMemberProps = {
   x: number;
   accent: string;
-  name: string;
-  distressed: boolean;
   frame: number;
 };
 
@@ -23,12 +21,29 @@ const Capsule: React.FC<{
   </mesh>
 );
 
-const Astronaut: React.FC<CrewMemberProps> = ({x, accent, name, distressed, frame}) => {
-  const float = Math.sin(frame / 29 + x) * 0.055;
-  const tilt = Math.sin(frame / 50 + x) * 0.035;
+const Astronaut: React.FC<CrewMemberProps> = ({x, accent, frame}) => {
+  const float = Math.sin(frame / 36 + x) * 0.045;
+  const tilt = Math.sin(frame / 58 + x) * 0.028;
+  const isEli = x > 0;
+  const concern = interpolate(frame, isEli ? [380, 660, 900] : [380, 700, 1000], [0, 0.45, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+    easing: Easing.inOut(Easing.sin),
+  });
+  const panic = isEli
+    ? interpolate(frame, [760, 1020, 1280], [0, 0.55, 1], {
+      extrapolateLeft: 'clamp',
+      extrapolateRight: 'clamp',
+      easing: Easing.inOut(Easing.sin),
+    })
+    : 0;
+  const blink = Math.pow(Math.max(0, Math.cos((frame + x * 30) / 88)), 32);
+  const eyeHeight = 0.72 + concern * 0.28 - blink * 0.55;
+  const browLift = concern * 0.1;
+  const mouthOpen = panic * 0.14;
 
   return (
-    <group position={[x, -1.05 + float, 0]} rotation={[0, tilt, 0]}>
+    <group position={[x, -1.15 + float, 0]} rotation={[Math.sin(frame / 75 + x) * 0.018, tilt, Math.sin(frame / 48 + x) * 0.014]} scale={1.1}>
       <mesh position={[0, 1.72, -0.48]} castShadow>
         <boxGeometry args={[1.3, 1.72, 0.5]} />
         <meshStandardMaterial color="#3c5360" metalness={0.55} roughness={0.5} />
@@ -96,30 +111,37 @@ const Astronaut: React.FC<CrewMemberProps> = ({x, accent, name, distressed, fram
         <sphereGeometry args={[0.56, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.47]} />
         <meshStandardMaterial color="#202a32" roughness={0.92} />
       </mesh>
-      <mesh position={[-0.2, 3.08, 0.57]}>
-        <sphereGeometry args={[0.075, 16, 12]} />
+      <mesh position={[-0.2, 3.08, 0.57]} scale={[1, eyeHeight, 1]}>
+        <sphereGeometry args={[0.08, 20, 16]} />
         <meshStandardMaterial color="#f2dfc8" roughness={0.55} />
       </mesh>
-      <mesh position={[0.2, 3.08, 0.57]}>
-        <sphereGeometry args={[0.075, 16, 12]} />
+      <mesh position={[0.2, 3.08, 0.57]} scale={[1, eyeHeight, 1]}>
+        <sphereGeometry args={[0.08, 20, 16]} />
         <meshStandardMaterial color="#f2dfc8" roughness={0.55} />
       </mesh>
       <mesh position={[-0.2, 3.08, 0.633]}>
-        <sphereGeometry args={[0.033, 12, 10]} />
-        <meshStandardMaterial color={distressed ? '#fb5165' : '#17252c'} />
+        <sphereGeometry args={[0.035 + panic * 0.008, 16, 12]} />
+        <meshStandardMaterial color="#17252c" />
       </mesh>
       <mesh position={[0.2, 3.08, 0.633]}>
-        <sphereGeometry args={[0.033, 12, 10]} />
-        <meshStandardMaterial color={distressed ? '#fb5165' : '#17252c'} />
+        <sphereGeometry args={[0.035 + panic * 0.008, 16, 12]} />
+        <meshStandardMaterial color="#17252c" />
       </mesh>
+      <Capsule position={[-0.2, 3.21 + browLift, 0.6]} rotation={[0, 0, -0.13 - concern * 0.13]} radius={0.035} length={0.19} color="#332a29" />
+      <Capsule position={[0.2, 3.21 + browLift, 0.6]} rotation={[0, 0, 0.13 + concern * 0.13]} radius={0.035} length={0.19} color="#332a29" />
       <mesh position={[0, 2.94, 0.6]}>
         <sphereGeometry args={[0.082, 16, 12]} />
         <meshStandardMaterial color="#b98168" />
       </mesh>
-      {distressed ? (
-        <mesh position={[0, 2.81, 0.59]}>
-          <sphereGeometry args={[0.09, 16, 12]} />
+      {panic > 0.12 ? (
+        <mesh position={[0, 2.81, 0.59]} scale={[0.085, mouthOpen + 0.045, 0.07]}>
+          <sphereGeometry args={[1, 20, 16]} />
           <meshStandardMaterial color="#48242b" roughness={0.8} />
+        </mesh>
+      ) : concern > 0.2 ? (
+        <mesh position={[0, 2.82, 0.574]} rotation={[0, 0, 0]}>
+          <torusGeometry args={[0.11, 0.018, 8, 20, Math.PI]} />
+          <meshStandardMaterial color="#81574c" />
         </mesh>
       ) : (
         <mesh position={[0, 2.82, 0.574]} rotation={[0, 0, Math.PI]}>
@@ -160,19 +182,21 @@ const WaterEnvelope: React.FC<{frame: number}> = ({frame}) => {
   const radius = interpolate(frame, [420, 620, 900, 1160, 1430], [0.08, 0.24, 0.62, 1.02, 1.28], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
+    easing: Easing.inOut(Easing.sin),
   });
   const x = interpolate(frame, [420, 760, 1030], [3.35, 2.1, 1.7], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
+    easing: Easing.inOut(Easing.sin),
   });
-  const bob = Math.sin(frame / 17) * 0.045;
+  const bob = Math.sin(frame / 42) * 0.035;
 
   if (frame < 420) {
     return null;
   }
 
   return (
-    <group position={[x, 1.98 + bob, 0.52]} scale={radius} rotation={[0.12, frame / 145, 0.08]}>
+    <group position={[x, 2.22 + bob, 0.52]} scale={radius} rotation={[0.12 + Math.sin(frame / 90) * 0.04, Math.sin(frame / 130) * 0.16, 0.08]}>
       <mesh>
         <sphereGeometry args={[1, 48, 36]} />
         <meshPhysicalMaterial
@@ -200,8 +224,9 @@ const WaterEnvelope: React.FC<{frame: number}> = ({frame}) => {
   );
 };
 
-export const AstronautScene3D: React.FC<{beat: number}> = ({beat}) => {
+export const AstronautScene3D: React.FC = () => {
   const frame = useCurrentFrame();
+  const eliConcerned = frame >= 380;
 
   return (
     <ThreeCanvas
@@ -216,8 +241,8 @@ export const AstronautScene3D: React.FC<{beat: number}> = ({beat}) => {
       <directionalLight position={[-4, 7, 8]} intensity={2.5} color="#fff3e2" />
       <directionalLight position={[5, 3, -2]} intensity={2.2} color="#55cbe0" />
       <pointLight position={[0, 5, 6]} intensity={0.7} color="#ffffff" />
-      <Astronaut x={-1.7} accent="#48bcd2" name="MARA" distressed={false} frame={frame} />
-      <Astronaut x={1.7} accent={beat >= 4 ? '#f36b70' : '#e5ad56'} name="ELI" distressed={beat >= 7} frame={frame + 40} />
+      <Astronaut x={-1.7} accent="#48bcd2" frame={frame} />
+      <Astronaut x={1.7} accent={eliConcerned ? '#f36b70' : '#e5ad56'} frame={frame + 40} />
       <WaterEnvelope frame={frame} />
     </ThreeCanvas>
   );

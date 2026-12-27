@@ -2,7 +2,7 @@
 
 A vertical, 60-second sci-fi short built in Remotion around the supplied ElevenLabs voice-over. The astronauts and engulfing water are animated 3D meshes; the surrounding space is original vector artwork. The drowning sequence is explicitly fictional.
 
-The opening 60 seconds of the voice-over are used. On-screen text is story-led captioning based on the project brief, not a verbatim transcript of the audio.
+The opening 60 seconds of the voice-over are used. The video has no subtitles; only minimal mission and character labels remain.
 
 ## Render
 
